@@ -1,6 +1,6 @@
 # last30days TypeScript Providers
 
-TypeScript agentic providers for the last30days skill using **DeepAgentsJS** as the agentic runtime.
+TypeScript agentic providers for the last30days skill using **DeepAgentsJS** as the agentic runtime. This is a TypeScript port of the Python skill scripts at [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill).
 
 ## Providers
 
@@ -14,39 +14,36 @@ TypeScript agentic providers for the last30days skill using **DeepAgentsJS** as 
 ## Project Structure
 
 ```
-typescript/
-├── src/
-│   ├── index.ts                  # CLI entry point
+skills/last30days/
+├── SKILL.md                    # Skill definition for agent harnesses
+├── scripts/
+│   ├── index.ts                # CLI entry point + PROVIDER_MAP dispatch
 │   ├── framework/
-│   │   ├── types.ts              # Shared types (Provider, SourceItem, etc.)
-│   │   ├── provider.ts           # BaseProvider abstract class
-│   │   ├── config.ts             # Config loading (mirrors lib/env.py)
-│   │   ├── agent.ts              # DeepAgentsJS integration (sub-agents + parent)
-│   │   └── registry.ts           # Tool registry for runtime dispatch
+│   │   ├── types.ts            # Shared types (Provider, SourceItem, etc.)
+│   │   ├── provider.ts         # BaseProvider abstract class
+│   │   ├── config.ts           # Config loading (mirrors lib/env.py)
+│   │   ├── agent.ts            # DeepAgentsJS integration (sub-agents + parent)
+│   │   └── registry.ts         # Tool registry for runtime dispatch
 │   ├── providers/
 │   │   ├── reddit/
-│   │   │   ├── types.ts          # Reddit-specific types
-│   │   │   ├── keyless.ts        # Reddit keyless form (RSS + listings)
-│   │   │   ├── shreddit.ts       # Reddit shreddit form (/svc comments)
-│   │   │   ├── arctic.ts         # Reddit artic/arctic form (score backfill)
-│   │   │   └── index.ts          # Reddit provider orchestrator
+│   │   │   ├── types.ts        # Reddit-specific types
+│   │   │   ├── keyless.ts      # Reddit keyless form (RSS + listings)
+│   │   │   ├── shreddit.ts     # Reddit shreddit form (/svc comments)
+│   │   │   ├── arctic.ts       # Reddit artic/arctic form (score backfill)
+│   │   │   └── index.ts        # Reddit provider orchestrator
 │   │   ├── techmeme/
 │   │   │   ├── types.ts
-│   │   │   └── index.ts          # Techmeme CLI provider
+│   │   │   └── index.ts        # Techmeme CLI provider
 │   │   ├── perplexity/
 │   │   │   ├── types.ts
-│   │   │   └── index.ts          # Perplexity Sonar/Search/Deep provider
+│   │   │   └── index.ts        # Perplexity Sonar/Search/Deep provider
 │   │   └── xai/
 │   │       ├── types.ts
-│   │       └── index.ts          # XAI live X search provider
+│   │       └── index.ts        # XAI live X search provider
 │   └── utils/
-│       ├── http.ts               # HTTP client (axios wrapper)
-│       └── logger.ts             # Source-labeled logger
-├── tests/                        # Comprehensive unit tests
-├── package.json
-├── tsconfig.json
-├── vitest.config.ts
-└── README.md
+│       ├── http.ts             # HTTP client (axios wrapper)
+│       └── logger.ts           # Source-labeled logger
+└── tests/                      # Comprehensive unit tests
 ```
 
 ## Test Suite
@@ -102,7 +99,7 @@ The agentic runtime follows DeepAgentsJS best practices from
 
 ## Key Design Decisions
 
-- **No eager imports** in `lib/__init__.py`-equivalent — `src/index.ts` is the only entry point
+- **No eager imports** in `scripts/lib/index.ts`-equivalent — `scripts/index.ts` is the only entry point
 - **tty_only=False** on all log calls (never silently drops output in non-TTY contexts)
 - **Error resilience** — every provider returns empty results rather than throwing
-- **CLI-gated sources** (Techmeme) checked via `shutil.which` equivalent at runtime
+- **CLI-gated sources** (Techmeme) checked via `which` equivalent at runtime

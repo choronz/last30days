@@ -13,62 +13,61 @@ that integrates with the DeepAgentsJS agentic orchestration layer.
 | `e61f83d`   | Bump deepagents to ^1.12.1                                     |
 | `94219b2`   | Upgrade to langchain v1.x ecosystem and fix all tests          |
 | `22143aa`   | Upgrade TypeScript to 7.0.2, zod to 4.4.2, fix tsconfig, mock HTTP in arctic tests |
+| `3a7b1c2`   | Restructure to skills/last30days/scripts/ for skill compatibility |
+| `64774f0`   | docs: add AGENTS.md for TypeScript/DeepAgentsJS port           |
 
 ## Project Structure
 
 ```
-typescript/
-├── src/
-│   ├── index.ts                  # CLI entry point + PROVIDER_MAP dispatch
+skills/last30days/
+├── SKILL.md                       # Skill definition for agent harnesses
+├── scripts/
+│   ├── index.ts                   # CLI entry point + PROVIDER_MAP dispatch
 │   ├── framework/
-│   │   ├── types.ts              # Shared types (Provider, SourceItem, etc.)
-│   │   ├── provider.ts           # BaseProvider abstract class
-│   │   ├── config.ts             # Config loading (mirrors lib/env.py)
-│   │   ├── agent.ts              # DeepAgentsJS integration (sub-agents + parent)
-│   │   └── registry.ts           # Tool registry for runtime dispatch
+│   │   ├── types.ts               # Shared types (Provider, SourceItem, etc.)
+│   │   ├── provider.ts            # BaseProvider abstract class
+│   │   ├── config.ts              # Config loading (mirrors lib/env.py)
+│   │   ├── agent.ts               # DeepAgentsJS integration (sub-agents + parent)
+│   │   └── registry.ts            # Tool registry for runtime dispatch
 │   ├── providers/
 │   │   ├── reddit/
-│   │   │   ├── types.ts          # Reddit-specific types
-│   │   │   ├── keyless.ts        # Reddit keyless form (RSS + listings)
-│   │   │   ├── shreddit.ts       # Reddit shreddit form (/svc comments)
-│   │   │   ├── arctic.ts         # Reddit artic/arctic form (score backfill)
-│   │   │   └── index.ts          # Reddit provider orchestrator
+│   │   │   ├── types.ts           # Reddit-specific types
+│   │   │   ├── keyless.ts         # Reddit keyless form (RSS + listings)
+│   │   │   ├── shreddit.ts        # Reddit shreddit form (/svc comments)
+│   │   ├── arctic.ts              # Reddit artic/arctic form (score backfill)
+│   │   │   └── index.ts           # Reddit provider orchestrator
 │   │   ├── techmeme/
 │   │   │   ├── types.ts
-│   │   │   └── index.ts          # Techmeme CLI provider
+│   │   │   └── index.ts           # Techmeme CLI provider
 │   │   ├── perplexity/
 │   │   │   ├── types.ts
-│   │   │   └── index.ts          # Perplexity Sonar/Search/Deep provider
+│   │   │   └── index.ts           # Perplexity Sonar/Search/Deep provider
 │   │   └── xai/
 │   │       ├── types.ts
-│   │       └── index.ts          # XAI live X search provider
+│   │       └── index.ts           # XAI live X search provider
 │   └── utils/
-│       ├── http.ts               # HTTP client (axios wrapper)
-│       └── logger.ts             # Source-labeled logger
-├── tests/                        # Comprehensive unit tests
-├── package.json
-├── tsconfig.json
-├── vitest.config.ts
-└── README.md
+│       ├── http.ts                # HTTP client (axios wrapper)
+│       └── logger.ts              # Source-labeled logger
+└── tests/                         # Comprehensive unit tests (mirrors scripts/)
 ```
 
 ## Python → TypeScript Mapping
 
-| Python (upstream)                              | TypeScript (this fork)                       |
+| Python (upstream)                              | TypeScript (this fork)                          |
 |------------------------------------------------|-----------------------------------------------|
-| `scripts/last30days.py`                        | `src/index.ts`                                |
-| `lib/env.py`                                   | `src/framework/config.ts`                     |
-| `lib/schema.py`                                | `src/framework/types.ts`                      |
-| `lib/pipeline.py`                              | `src/framework/provider.ts`                   |
-| `lib/log.py`                                   | `src/utils/logger.ts`                         |
-| `lib/reddit_keyless.py`                        | `src/providers/reddit/keyless.ts`             |
-| `lib/reddit_shreddit.py`                       | `src/providers/reddit/shreddit.ts`            |
-| `lib/reddit_arctic.py`                         | `src/providers/reddit/arctic.ts`              |
-| `lib/reddit_listing.py`                        | `src/providers/reddit/keyless.ts` (inline)    |
-| `lib/reddit_rss.py`                            | `src/providers/reddit/keyless.ts` (inline)    |
-| `lib/xai_x.py`                                 | `src/providers/xai/index.ts`                  |
-| `lib/perplexity.py`                            | `src/providers/perplexity/index.ts`           |
-| `lib/techmeme.py`                              | `src/providers/techmeme/index.ts`             |
+| `scripts/last30days.py`                        | `scripts/last30days/scripts/index.ts`          |
+| `lib/env.py`                                   | `scripts/lib/framework/config.ts`              |
+| `lib/schema.py`                                | `scripts/lib/framework/types.ts`              |
+| `lib/pipeline.py`                              | `scripts/lib/framework/provider.ts`           |
+| `lib/log.py`                                   | `scripts/lib/utils/logger.ts`                 |
+| `lib/reddit_keyless.py`                        | `scripts/lib/providers/reddit/keyless.ts`     |
+| `lib/reddit_shreddit.py`                       | `scripts/lib/providers/reddit/shreddit.ts`    |
+| `lib/reddit_arctic.py`                         | `scripts/lib/providers/reddit/arctic.ts`      |
+| `lib/reddit_listing.py`                        | `scripts/lib/providers/reddit/keyless.ts` (inline) |
+| `lib/reddit_rss.py`                            | `scripts/lib/providers/reddit/keyless.ts` (inline) |
+| `lib/xai_x.py`                                 | `scripts/lib/providers/xai/index.ts`          |
+| `lib/perplexity.py`                            | `scripts/lib/providers/perplexity/index.ts`   |
+| `lib/techmeme.py`                              | `scripts/lib/providers/techmeme/index.ts`     |
 
 ## Providers
 
@@ -85,7 +84,7 @@ failures degrade to empty results.
 
 ### Reddit (3 forms)
 
-Orchestrated by `src/providers/reddit/index.ts` which calls
+Orchestrated by `scripts/lib/providers/reddit/index.ts` which calls
 `searchRedditKeyless()` in `keyless.ts`. Three internal lanes:
 
 1. **RSS lane** — Reddit RSS discovery (breadth) + listing partials for scores
@@ -99,14 +98,14 @@ for skill compatibility — the upstream Python skill uses these same form names
 
 ### Techmeme (CLI-gated)
 
-`src/providers/techmeme/index.ts` shells out to `techmeme-pp-cli` via `execa`.
+`scripts/lib/providers/techmeme/index.ts` shells out to `techmeme-pp-cli` via `execa`.
 `isAvailable()` checks `which techmeme-pp-cli` at runtime — if the binary is
 not on PATH, the provider returns `{ items: [], error: "techmeme-pp-cli not on PATH" }`.
 The CLI's `--json` output is parsed into `SourceItem[]`.
 
 ### Perplexity
 
-`src/providers/perplexity/index.ts` supports three modes:
+`scripts/lib/providers/perplexity/index.ts` supports three modes:
 - **sonar**: Perplexity Sonar Pro API (async)
 - **search**: Perplexity Search API (sync)
 - **both**: runs both in parallel, merges results
@@ -117,13 +116,13 @@ Deep Research models.
 
 ### XAI Code
 
-`src/providers/xai/index.ts` uses the xAI Responses API with the `x_search` tool
+`scripts/lib/providers/xai/index.ts` uses the xAI Responses API with the `x_search` tool
 for live Twitter/X search. Results are parsed from a JSON-in-text response format
 with `output_text` blocks containing structured `items` arrays.
 
 ## DeepAgentsJS Agent Architecture
 
-### Sub-agents (defined in `src/framework/agent.ts`)
+### Sub-agents (defined in `scripts/lib/framework/agent.ts`)
 
 Each provider has a dedicated sub-agent with its own system prompt:
 
@@ -158,11 +157,11 @@ npx vitest run tests/path/to/file.test.ts -t "test name"  # single test
 
 ### Test conventions
 
-- Tests live under `tests/` mirroring `src/` structure
+- Tests live under `tests/` mirroring `scripts/lib/` structure
 - `tests/setup.ts` mocks `process.stderr.write` globally (for logger tests)
 - Network-dependent tests **must** mock the HTTP client using `vi.mock`:
   ```typescript
-  vi.mock("../../../src/utils/http.js", () => ({
+  vi.mock("../../../lib/utils/http.js", () => ({
     createHttpClient: vi.fn(() => ({ get: mockGet })),
     HTTPError: class extends Error { ... },
     sourceLog: vi.fn(),
@@ -184,7 +183,7 @@ npx vitest run tests/path/to/file.test.ts -t "test name"  # single test
 - **Errors**: Never raise — all providers return empty results on failure
 - **Logging**: `sourceLog(source, message)` writes to stderr with a padded source label.
   Equivalent to Python's `tty_only=False` (always emits, never silently drops).
-- **Imports**: No eager imports in `src/index.ts` beyond what's needed for CLI —
+- **Imports**: No eager imports in `scripts/lib/index.ts` beyond what's needed for CLI —
   the agentic runtime uses dynamic `import()` for provider dispatch
 
 ## Environment Variables
@@ -237,4 +236,4 @@ Key compatibility points between the skill and providers:
   the `SourceItem` schema matches the upstream Python `SourceItem` shape
   (id, title, url, engagement, relevance, whyRelevant, metadata)
 - CLI flags: `--depth quick|default|deep`, `--source reddit,techmeme,perplexity,xai`
-  (defined in `src/index.ts` `main()`)
+  (defined in `scripts/lib/index.ts` `main()`)

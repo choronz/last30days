@@ -1,14 +1,14 @@
 {
   "name": "last30days-providers",
-  "version": "3.18.4",
-  "description": "Agentic search for skill last28days using DeepAgentsJS",
+  "version": "3.19.0",
+  "description": "TypeScript/DeepAgentsJS providers for the last30days skill",
   "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/types.d.ts",
+  "main": "dist/skills/last30days/scripts/index.js",
+  "types": "dist/skills/last30days/scripts/index.d.ts",
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "start": "node dist/index.js",
+    "start": "node dist/skills/last30days/scripts/index.js",
     "test": "vitest run",
     "test:watch": "vitest"
   },
