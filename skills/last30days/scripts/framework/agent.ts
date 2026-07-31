@@ -1,7 +1,7 @@
 import { createDeepAgent, type SubAgent } from "deepagents";
 import { DynamicStructuredTool } from "@langchain/core/tools";
 import { z } from "zod";
-import type { Provider, ProviderContext, ProviderConfig } from "./types.js";
+import type { ProviderContext, ProviderConfig } from "./types.js";
 import { loadConfig } from "./config.js";
 
 // ---------------------------------------------------------------------------
@@ -46,7 +46,7 @@ export type PerplexitySearchInput = z.infer<typeof PerplexitySearchSchema>;
 export type XaiSearchInput = z.infer<typeof XaiSearchSchema>;
 
 // ---------------------------------------------------------------------------
-// LangChain tool helpers
+// Provider → LangChain tool conversion (`toTool` pattern).
 // ---------------------------------------------------------------------------
 
 function buildProviderContext(input: Record<string, unknown>): ProviderContext {
@@ -67,12 +67,12 @@ async function dispatchProvider(
   providerPath: string,
   input: Record<string, unknown>,
 ): Promise<string> {
-  const module = await import(providerPath);
-  const provider = (() => {
-    if (providerPath.includes("reddit")) return module.redditProvider as Provider;
-    if (providerPath.includes("techmeme")) return module.techmemeProvider as Provider;
-    if (providerPath.includes("perplexity")) return module.perplexityProvider as Provider;
-    if (providerPath.includes("xai")) return module.xaiProvider as Provider;
+  const mod = await import(providerPath);
+  const provider: { search(ctx: ProviderContext): Promise<unknown> } = (() => {
+    if (providerPath.includes("reddit")) return mod.redditProvider;
+    if (providerPath.includes("techmeme")) return mod.techmemeProvider;
+    if (providerPath.includes("perplexity")) return mod.perplexityProvider;
+    if (providerPath.includes("xai")) return mod.xaiProvider;
     throw new Error(`Unknown provider: ${providerPath}`);
   })();
 
@@ -80,7 +80,12 @@ async function dispatchProvider(
   return JSON.stringify(result);
 }
 
-function createProviderTool(
+/**
+ * Convert a Provider into a LangChain DynamicStructuredTool.
+ * The tool's `func` delegates to `dispatchProvider` which dynamically imports
+ * the provider module and calls its `search()` method.
+ */
+function toTool(
   name: string,
   description: string,
   schema: z.ZodType,
@@ -99,28 +104,28 @@ function createProviderTool(
 // by DeepAgentsJS best practices.
 // ---------------------------------------------------------------------------
 
-const searchRedditTool = createProviderTool(
+const searchRedditTool = toTool(
   "search_reddit",
   "Search Reddit using three keyless forms: RSS+listing discovery, shreddit comment enrichment, and arctic-shift score backfill.",
   RedditSearchSchema,
   "../providers/reddit/index.js",
 );
 
-const searchTechmemeTool = createProviderTool(
+const searchTechmemeTool = toTool(
   "search_techmeme",
   "Search Techmeme's live archive via techmeme-pp-cli for tech news.",
   TechmemeSearchSchema,
   "../providers/techmeme/index.js",
 );
 
-const searchPerplexityTool = createProviderTool(
+const searchPerplexityTool = toTool(
   "search_perplexity",
   "Search via Perplexity Sonar Pro or Deep Research API for AI-synthesized research.",
   PerplexitySearchSchema,
   "../providers/perplexity/index.js",
 );
 
-const searchXaiTool = createProviderTool(
+const searchXaiTool = toTool(
   "search_xai",
   "Search live X (Twitter) data via xAI's x_search tool.",
   XaiSearchSchema,
@@ -165,53 +170,46 @@ export const xaiSubAgent = {
 } satisfies SubAgent;
 
 // ---------------------------------------------------------------------------
+// Provider availability — checks config + API-key presence to decide which
+// sub-agents to expose.  Does NOT re-import Provider objects (the tools are
+// already wired to the providers via toTool → dispatchProvider).
+// ---------------------------------------------------------------------------
+
+export function getAvailableSubAgents(): SubAgent[] {
+  const config = loadConfig();
+  const include = config.includeSources;
+  const subAgents: SubAgent[] = [];
+
+  const redditEnabled = include?.has("reddit") ?? true;
+  const techmemeEnabled = include?.has("techmeme") ?? false;
+  const perplexityEnabled = include?.has("perplexity") ?? false;
+  const xaiEnabled = include?.has("xai") ?? false;
+
+  const perplexityReady = perplexityEnabled && (config.perplexityApiKey || config.openrouterApiKey);
+  const xaiReady = xaiEnabled && config.xaiApiKey;
+
+  if (redditEnabled) subAgents.push(redditSubAgent);
+  if (techmemeEnabled) subAgents.push(techmemeSubAgent);
+  if (perplexityReady) subAgents.push(perplexitySubAgent);
+  if (xaiReady) subAgents.push(xaiSubAgent);
+
+  return subAgents;
+}
+
+// ---------------------------------------------------------------------------
 // Parent agent — orchestrates sub-agents and synthesizes results.
 // ---------------------------------------------------------------------------
 
 export async function createResearchAgent(): Promise<ReturnType<typeof createDeepAgent>> {
-  const availableProviders = await getAvailableProviders();
+  const config = loadConfig();
 
   return createDeepAgent({
     name: "last30days-researcher",
-    subagents: availableProviders.map((p) => {
-      switch (p.name) {
-        case "reddit":
-          return redditSubAgent;
-        case "techmeme":
-          return techmemeSubAgent;
-        case "perplexity":
-          return perplexitySubAgent;
-        case "xai":
-          return xaiSubAgent;
-        default:
-          return { name: p.name, description: `${p.label} source` } as SubAgent;
-      }
+    subagents: getAvailableSubAgents(),
+    ...(config.last30daysPlannerModel && {
+      model: config.last30daysPlannerModel,
     }),
     systemPrompt: `You are a multi-source research orchestrator. For any topic, delegate to the relevant sub-agents in parallel, then synthesize their findings into a ranked, deduplicated result set. Prioritize sources by recency and relevance. Always cite sources with URLs. Never fabricate data — if a source returns no results, note that in the synthesis.`,
   });
-}
-
-async function getAvailableProviders(): Promise<Provider[]> {
-  const config = loadConfig();
-  const providers: Provider[] = [];
-
-  if (config.includeSources?.has("reddit") ?? true) {
-    providers.push(await import("../providers/reddit/index.js").then((m) => m.redditProvider));
-  }
-  if (config.includeSources?.has("techmeme") ?? false) {
-    providers.push(await import("../providers/techmeme/index.js").then((m) => m.techmemeProvider));
-  }
-  if (config.includeSources?.has("perplexity") ?? false) {
-    if (config.perplexityApiKey || config.openrouterApiKey) {
-      providers.push(await import("../providers/perplexity/index.js").then((m) => m.perplexityProvider));
-    }
-  }
-  if (config.includeSources?.has("xai") ?? false) {
-    if (config.xaiApiKey) {
-      providers.push(await import("../providers/xai/index.js").then((m) => m.xaiProvider));
-    }
-  }
-
-  return providers;
 }
 

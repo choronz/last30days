@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { searchRedditKeyless } from "../../../scripts/providers/reddit/keyless.js";
-import type { RedditSearchArgs } from "../../../scripts/providers/reddit/types.js";
+import { searchRedditKeyless } from "@providers/reddit/keyless.js";
+import type { RedditSearchArgs } from "@providers/reddit/types.js";
 
 describe("providers/reddit/keyless", () => {
   it("returns empty array for empty topic", async () => {

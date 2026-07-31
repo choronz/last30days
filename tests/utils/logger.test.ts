@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { sourceLog, debugLog } from "../../scripts/utils/logger.js";
+import { sourceLog, debugLog } from "@utils/logger.js";
 
 describe("utils/logger", () => {
   let stderrWrite: ReturnType<typeof vi.spyOn>;

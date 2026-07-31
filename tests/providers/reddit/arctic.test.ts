@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { fetchArcticScores, clearArcticCache } from "../../../scripts/providers/reddit/arctic.js";
+import { fetchArcticScores, clearArcticCache } from "@providers/reddit/arctic.js";
 
 const mockGet = vi.hoisted(() => vi.fn());
 
-vi.mock("../../../scripts/utils/http.js", () => ({
+vi.mock("@utils/http.js", () => ({
   createHttpClient: vi.fn(() => ({ get: mockGet })),
   HTTPError: class extends Error {
     status?: number;

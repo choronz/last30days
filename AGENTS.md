@@ -48,26 +48,26 @@ skills/last30days/
 │   └── utils/
 │       ├── http.ts                # HTTP client (axios wrapper)
 │       └── logger.ts              # Source-labeled logger
-└── tests/                         # Comprehensive unit tests (mirrors scripts/)
 ```
 
-## Python → TypeScript Mapping
+```
+tests/                           # Root-level test suite (mirrors skills/last30days/scripts/)
+├── setup.ts                     # Global test setup (stderr mock)
+├── integration.test.ts          # End-to-end provider dispatch tests
+├── framework/
+│   ├── agent.test.ts            # Agent + getAvailableSubAgents tests
+│   ├── config.test.ts
+│   ├── provider.test.ts
+│   ├── registry.test.ts
+│   └── types.test.ts
+├── providers/
+│   ├── reddit/{index,arctic,keyless,shreddit}.test.ts
+│   ├── techmeme/index.test.ts
+│   ├── perplexity/index.test.ts
+│   └── xai/index.test.ts
+└── utils/{http,logger}.test.ts
+```
 
-| Python (upstream)                              | TypeScript (this fork)                          |
-|------------------------------------------------|-----------------------------------------------|
-| `scripts/last30days.py`                        | `scripts/last30days/scripts/index.ts`          |
-| `lib/env.py`                                   | `scripts/lib/framework/config.ts`              |
-| `lib/schema.py`                                | `scripts/lib/framework/types.ts`              |
-| `lib/pipeline.py`                              | `scripts/lib/framework/provider.ts`           |
-| `lib/log.py`                                   | `scripts/lib/utils/logger.ts`                 |
-| `lib/reddit_keyless.py`                        | `scripts/lib/providers/reddit/keyless.ts`     |
-| `lib/reddit_shreddit.py`                       | `scripts/lib/providers/reddit/shreddit.ts`    |
-| `lib/reddit_arctic.py`                         | `scripts/lib/providers/reddit/arctic.ts`      |
-| `lib/reddit_listing.py`                        | `scripts/lib/providers/reddit/keyless.ts` (inline) |
-| `lib/reddit_rss.py`                            | `scripts/lib/providers/reddit/keyless.ts` (inline) |
-| `lib/xai_x.py`                                 | `scripts/lib/providers/xai/index.ts`          |
-| `lib/perplexity.py`                            | `scripts/lib/providers/perplexity/index.ts`   |
-| `lib/techmeme.py`                              | `scripts/lib/providers/techmeme/index.ts`     |
 
 ## Providers
 
@@ -84,7 +84,7 @@ failures degrade to empty results.
 
 ### Reddit (3 forms)
 
-Orchestrated by `scripts/lib/providers/reddit/index.ts` which calls
+Orchestrated by `skills/last30days/scripts/providers/reddit/index.ts` which calls
 `searchRedditKeyless()` in `keyless.ts`. Three internal lanes:
 
 1. **RSS lane** — Reddit RSS discovery (breadth) + listing partials for scores
@@ -98,14 +98,14 @@ for skill compatibility — the upstream Python skill uses these same form names
 
 ### Techmeme (CLI-gated)
 
-`scripts/lib/providers/techmeme/index.ts` shells out to `techmeme-pp-cli` via `execa`.
+`skills/last30days/scripts/providers/techmeme/index.ts` shells out to `techmeme-pp-cli` via `execa`.
 `isAvailable()` checks `which techmeme-pp-cli` at runtime — if the binary is
 not on PATH, the provider returns `{ items: [], error: "techmeme-pp-cli not on PATH" }`.
 The CLI's `--json` output is parsed into `SourceItem[]`.
 
 ### Perplexity
 
-`scripts/lib/providers/perplexity/index.ts` supports three modes:
+`skills/last30days/scripts/providers/perplexity/index.ts` supports three modes:
 - **sonar**: Perplexity Sonar Pro API (async)
 - **search**: Perplexity Search API (sync)
 - **both**: runs both in parallel, merges results
@@ -116,13 +116,13 @@ Deep Research models.
 
 ### XAI Code
 
-`scripts/lib/providers/xai/index.ts` uses the xAI Responses API with the `x_search` tool
+`skills/last30days/scripts/providers/xai/index.ts` uses the xAI Responses API with the `x_search` tool
 for live Twitter/X search. Results are parsed from a JSON-in-text response format
 with `output_text` blocks containing structured `items` arrays.
 
 ## DeepAgentsJS Agent Architecture
 
-### Sub-agents (defined in `scripts/lib/framework/agent.ts`)
+### Sub-agents (defined in `skills/last30days/scripts/framework/agent.ts`)
 
 Each provider has a dedicated sub-agent with its own system prompt:
 
@@ -157,11 +157,13 @@ npx vitest run tests/path/to/file.test.ts -t "test name"  # single test
 
 ### Test conventions
 
-- Tests live under `tests/` mirroring `scripts/lib/` structure
+- Tests live under root-level `tests/` (mirrors `skills/last30days/scripts/` structure)
 - `tests/setup.ts` mocks `process.stderr.write` globally (for logger tests)
+- Test imports use path aliases: `@framework/*`, `@providers/*`, `@utils/*`, `@scripts/*`
+  (configured in both `tsconfig.json` `paths` and `vitest.config.ts` `resolve.alias`)
 - Network-dependent tests **must** mock the HTTP client using `vi.mock`:
   ```typescript
-  vi.mock("../../../lib/utils/http.js", () => ({
+  vi.mock("@utils/http.js", () => ({
     createHttpClient: vi.fn(() => ({ get: mockGet })),
     HTTPError: class extends Error { ... },
     sourceLog: vi.fn(),
@@ -174,16 +176,16 @@ npx vitest run tests/path/to/file.test.ts -t "test name"  # single test
 
 ### Current suite
 
-120 tests across 15 files covering framework, providers, utils, and integration.
+124 tests across 15 files covering framework, providers, utils, and integration.
 
 ## Code Conventions
 
 - **TypeScript**: Strict mode, ESNext modules, `.js` extensions in relative imports
-- **Paths**: `@framework/*`, `@providers/*`, `@utils/*` aliases (configured in tsconfig.json)
+- **Paths**: `@framework/*`, `@providers/*`, `@utils/*`, `@scripts/*` aliases (configure in both `tsconfig.json` `paths` and `vitest.config.ts` `resolve.alias`)
 - **Errors**: Never raise — all providers return empty results on failure
 - **Logging**: `sourceLog(source, message)` writes to stderr with a padded source label.
   Equivalent to Python's `tty_only=False` (always emits, never silently drops).
-- **Imports**: No eager imports in `scripts/lib/index.ts` beyond what's needed for CLI —
+- **Imports**: No eager imports in `skills/last30days/scripts/index.ts` beyond what's needed for CLI —
   the agentic runtime uses dynamic `import()` for provider dispatch
 
 ## Environment Variables
@@ -229,11 +231,13 @@ to the DeepAgentsJS agent created by `createResearchAgent()`.
 Key compatibility points between the skill and providers:
 - Reddit provider exposes `forms: ["keyless", "shreddit", "artic"]` — matches
   the upstream Python skill's three Reddit forms
-- Techmeme is CLI-gated via `techmeme-pp-cli` binary check, same as upstream
 - Perplexity supports both direct API and OpenRouter, same modes as upstream
 - XAI provider uses the xAI Responses API with `x_search` tool
 - Provider `search()` returns `ProviderResult` with `items: SourceItem[]` —
   the `SourceItem` schema matches the upstream Python `SourceItem` shape
   (id, title, url, engagement, relevance, whyRelevant, metadata)
+- Techmeme is CLI-gated via `techmeme-pp-cli` binary check, same as upstream  
 - CLI flags: `--depth quick|default|deep`, `--source reddit,techmeme,perplexity,xai`
-  (defined in `scripts/lib/index.ts` `main()`)
+   (defined in `skills/last30days/scripts/index.ts` `main()`)
+
+  

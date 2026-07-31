@@ -99,7 +99,7 @@ The agentic runtime follows DeepAgentsJS best practices from
 
 ## Key Design Decisions
 
-- **No eager imports** in `scripts/lib/index.ts`-equivalent — `scripts/index.ts` is the only entry point
+- **No eager imports** in `skills/last30days/scripts/index.ts` — the agentic runtime uses dynamic `import()` for provider dispatch
 - **tty_only=False** on all log calls (never silently drops output in non-TTY contexts)
 - **Error resilience** — every provider returns empty results rather than throwing
 - **CLI-gated sources** (Techmeme) checked via `which` equivalent at runtime

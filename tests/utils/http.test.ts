@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { createHttpClient, HTTPError, classifyFailure } from "../../scripts/utils/http.js";
+import { createHttpClient, HTTPError, classifyFailure } from "@utils/http.js";
 
 // Re-run the http tests with fresh mocking context.
 describe("utils/http", () => {
@@ -62,5 +62,5 @@ describe("utils/http", () => {
 });
 
 // Import httpGet/httpPost for the tests above.
-import { httpGet, httpPost } from "../../scripts/utils/http.js";
+import { httpGet, httpPost } from "@utils/http.js";
 

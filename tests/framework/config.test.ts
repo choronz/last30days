@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { loadConfig, buildContext } from "../../scripts/framework/config.js";
+import { loadConfig, buildContext } from "@framework/config.js";
 
 describe("framework/config", () => {
   const originalEnv = { ...process.env };

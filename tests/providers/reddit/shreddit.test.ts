@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
-import { parseComments, fetchShredditComments } from "../../../scripts/providers/reddit/shreddit.js";
+import { parseComments, fetchShredditComments } from "@providers/reddit/shreddit.js";
 
-vi.mock("../../../scripts/utils/http.js", () => ({
+vi.mock("@utils/http.js", () => ({
   createHttpClient: vi.fn(() => ({
     get: vi.fn().mockRejectedValue(new Error("network down")),
   })),

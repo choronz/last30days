@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { SourceItem, ProviderContext, DateRange, Depth, Engagement } from "../../scripts/framework/types.js";
+import type { SourceItem, ProviderContext, DateRange, Depth, Engagement } from "@framework/types.js";
 
 describe("framework/types", () => {
   it("Depth type accepts valid values", () => {

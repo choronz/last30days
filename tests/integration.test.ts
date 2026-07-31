@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { redditProvider, techmemeProvider, perplexityProvider, xaiProvider } from "../scripts/index.js";
-import type { ProviderContext } from "../scripts/framework/types.js";
-import { registerAllProviders, ToolRegistry } from "../scripts/framework/registry.js";
-import { loadConfig, buildContext } from "../scripts/framework/config.js";
+import { redditProvider, techmemeProvider, perplexityProvider, xaiProvider } from "@scripts/index.js";
+import type { ProviderContext } from "@framework/types.js";
+import { registerAllProviders, ToolRegistry } from "@framework/registry.js";
+import { loadConfig, buildContext } from "@framework/config.js";
 
 describe("integration", () => {
   describe("Provider interface compliance", () => {

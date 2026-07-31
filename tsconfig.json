@@ -20,11 +20,12 @@
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "paths": {
+      "@scripts/*": ["./skills/last30days/scripts/*"],
       "@framework/*": ["./skills/last30days/scripts/framework/*"],
       "@providers/*": ["./skills/last30days/scripts/providers/*"],
       "@utils/*": ["./skills/last30days/scripts/utils/*"]
     }
   },
-  "include": ["skills/last30days/**/*"],
+  "include": ["skills/last30days/**/*", "tests/**/*"],
   "exclude": ["node_modules", "dist"]
 }

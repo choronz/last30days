@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
-import { xaiProvider } from "../../../scripts/providers/xai/index.js";
-import type { ProviderContext } from "../../../scripts/framework/types.js";
+import { xaiProvider } from "@providers/xai/index.js";
+import type { ProviderContext } from "@framework/types.js";
 
-vi.mock("../../../scripts/utils/http.js", () => ({
+vi.mock("@utils/http.js", () => ({
   createHttpClient: vi.fn(() => ({
     post: vi.fn().mockResolvedValue({
       output: [{ type: "message", content: [{ type: "output_text", text: '{"items": [{"text": "test", "url": "https://x.com/test/1", "relevance": 0.9}]}' }] }],

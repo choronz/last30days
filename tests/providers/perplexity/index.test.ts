@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { perplexityProvider } from "../../../scripts/providers/perplexity/index.js";
-import type { ProviderContext } from "../../../scripts/framework/types.js";
+import { perplexityProvider } from "@providers/perplexity/index.js";
+import type { ProviderContext } from "@framework/types.js";
 
 describe("providers/perplexity/index", () => {
   it("perplexityProvider has name 'perplexity'", () => {

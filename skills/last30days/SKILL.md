@@ -85,7 +85,7 @@ Four providers, each implementing a DeepAgentsJS sub-agent:
 
 ### Reddit (3 forms)
 
-The Reddit provider (`scripts/index.ts`) orchestrates three keyless lanes via `searchRedditKeyless()` in `scripts/lib/providers/reddit/keyless.ts`:
+The Reddit provider (`scripts/index.ts`) orchestrates three keyless lanes via `searchRedditKeyless()` in `skills/last30days/scripts/providers/reddit/keyless.ts`:
 
 1. **RSS lane** — Reddit RSS discovery (breadth) + listing partials for scores
 2. **Dedicated lane** — entity-home subreddits pulled in full (top+hot+new)
@@ -95,15 +95,15 @@ The `ProviderResult.artifact.forms` field lists `["keyless", "shreddit", "artic"
 
 ### Techmeme (CLI-gated)
 
-`scripts/lib/providers/techmeme/index.ts` shells out to `techmeme-pp-cli` via `execa`. If the binary is not on PATH, the provider returns `{ items: [], error: "techmeme-pp-cli not on PATH" }`.
+`skills/last30days/scripts/providers/techmeme/index.ts` shells out to `techmeme-pp-cli` via `execa`. If the binary is not on PATH, the provider returns `{ items: [], error: "techmeme-pp-cli not on PATH" }`.
 
 ### Perplexity
 
-`scripts/lib/providers/perplexity/index.ts` supports `sonar`, `search`, or `both` modes. Direct Perplexity keys are preferred; OpenRouter is the fallback.
+`skills/last30days/scripts/providers/perplexity/index.ts` supports `sonar`, `search`, or `both` modes. Direct Perplexity keys are preferred; OpenRouter is the fallback.
 
 ### XAI
 
-`scripts/lib/providers/xai/index.ts` uses the xAI Responses API with the `x_search` tool for live X/Twitter search.
+`skills/last30days/scripts/providers/xai/index.ts` uses the xAI Responses API with the `x_search` tool for live X/Twitter search.
 
 ## Environment Variables
 
@@ -125,7 +125,7 @@ The `ProviderResult.artifact.forms` field lists `["keyless", "shreddit", "artic"
 
 ## Architecture
 
-The agentic runtime (`scripts/lib/framework/agent.ts`) follows DeepAgentsJS best practices:
+The agentic runtime (`skills/last30days/scripts/framework/agent.ts`) follows DeepAgentsJS best practices:
 
 - **Structured output** via Zod schemas (`zod` v4) for each provider tool
 - **Sub-agent delegation** — each provider gets an isolated sub-agent with its own system prompt and tool set

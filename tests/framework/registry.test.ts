@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ToolRegistry, registerAllProviders } from "../../scripts/framework/registry.js";
+import { ToolRegistry, registerAllProviders } from "@framework/registry.js";
 import { z } from "zod";
 
 describe("framework/registry", () => {

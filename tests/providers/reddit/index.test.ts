@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { redditProvider } from "../../../scripts/providers/reddit/index.js";
-import type { ProviderContext } from "../../../scripts/framework/types.js";
+import { redditProvider } from "@providers/reddit/index.js";
+import type { ProviderContext } from "@framework/types.js";
 
 describe("providers/reddit/index", () => {
   it("redditProvider has name 'reddit'", () => {

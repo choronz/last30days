@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
-import { BaseProvider } from "../../scripts/framework/provider.js";
-import type { ProviderResult, SourceItem } from "../../scripts/framework/types.js";
+import { BaseProvider } from "@framework/provider.js";
+import type { ProviderResult, SourceItem } from "@framework/types.js";
 
 describe("framework/provider", () => {
   it("BaseProvider.execute returns error when topic is empty", async () => {
