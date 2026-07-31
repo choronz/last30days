@@ -10,7 +10,6 @@ const SOURCE_LABEL_MAX = 12;
 export function sourceLog(
   source: string,
   message: string,
-  ttyOnly = false,
 ): void {
   // Always write — never silently drop in non-TTY contexts.
   const padded = source.padEnd(SOURCE_LABEL_MAX);

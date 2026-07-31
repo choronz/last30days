@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { redditProvider } from "../../../src/providers/reddit/index.js";
 import type { ProviderContext } from "../../../src/framework/types.js";
 

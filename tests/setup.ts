@@ -7,4 +7,4 @@
 import { vi } from "vitest";
 
 // Mock process.stderr for logger tests
-vi.spyOn(process.stderr, "write").mockImplementation(() => 0);
+vi.spyOn(process.stderr, "write").mockImplementation(() => true);

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { searchRedditKeyless } from "../../../src/providers/reddit/keyless.js";
 import type { RedditSearchArgs } from "../../../src/providers/reddit/types.js";
 

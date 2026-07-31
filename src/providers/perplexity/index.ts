@@ -12,7 +12,6 @@ import { sourceLog } from "../../utils/logger.js";
 import type { SourceItem, ProviderContext, ProviderResult } from "../../framework/types.js";
 import type { PerplexityConfig } from "./types.js";
 
-const PERPLEXITY_URL = "https://api.perplexity.ai/v1/sonar";
 const PERPLEXITY_SEARCH_URL = "https://api.perplexity.ai/search";
 const PERPLEXITY_ASYNC_URL = "https://api.perplexity.ai/v1/async/sonar";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
@@ -20,9 +19,6 @@ const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const OPENROUTER_MODEL_SONAR_PRO = "perplexity/sonar-pro";
 const OPENROUTER_MODEL_DEEP_RESEARCH = "perplexity/sonar-deep-research";
 
-const SONAR_MODELS = new Set([
-  "sonar", "sonar-pro", "sonar-reasoning-pro", "sonar-deep-research",
-]);
 const DIRECT_MODES = new Set(["sonar", "search", "both"]);
 
 export const perplexityProvider = {
@@ -34,7 +30,7 @@ export const perplexityProvider = {
       return { items: [], artifact: {}, error: "No PERPLEXITY_API_KEY or OPENROUTER_API_KEY configured" };
     }
 
-    const { provider, apiKey, url, model, deep } = cfg;
+    const { provider, apiKey, deep } = cfg;
     const mode = resolveMode(ctx, provider, deep);
 
     try {

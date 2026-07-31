@@ -17,6 +17,7 @@ export interface Engagement {
   reposts?: number;
   replies?: number;
   quotes?: number;
+  citations?: number;
 }
 
 export interface SourceItem {

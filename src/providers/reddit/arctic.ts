@@ -65,13 +65,10 @@ export async function fetchArcticScores(
     }
   }
 
-  const batches = todo
-    .reduce((acc: string[][], _: number, i: number) => {
-      if (i % BATCH === 0) acc.push([]);
-      acc[acc.length - 1].push(todo[i]);
-      return acc;
-    }, [])
-    .slice(0, MAX_BATCHES);
+  const batches: string[][] = [];
+  for (let i = 0; i < todo.length && batches.length < MAX_BATCHES; i += BATCH) {
+    batches.push(todo.slice(i, i + BATCH));
+  }
 
   const client = createHttpClient(TIMEOUT);
 

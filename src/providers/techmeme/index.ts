@@ -9,7 +9,7 @@
  * on older binaries.
  */
 
-import { execa } from "execa";
+import { execa, execaSync } from "execa";
 import { sourceLog } from "../../utils/logger.js";
 import type { SourceItem, ProviderContext } from "../../framework/types.js";
 import type { TechmemeRecord } from "./types.js";
@@ -28,7 +28,7 @@ const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export const techmemeProvider = {
   name: "techmeme",
   label: "Techmeme",
-  async search(ctx: ProviderContext): Promise<{ items: SourceItem[]; artifact: Record<string, unknown> }> {
+  async search(ctx: ProviderContext): Promise<{ items: SourceItem[]; artifact: Record<string, unknown>; error?: string }> {
     const limit = DEPTH_CONFIG[ctx.depth] ?? DEPTH_CONFIG.default;
     const fromDate = ctx.dateRange.fromDate;
     const toDate = ctx.dateRange.toDate;
@@ -81,19 +81,19 @@ export const techmemeProvider = {
 
 function isAvailable(): boolean {
   try {
-    const result = execa.sync("which", [CLI_BIN], { reject: false, stdio: "ignore" });
+    const result = execaSync("which", [CLI_BIN], { reject: false, stdio: "ignore" });
     return result.exitCode === 0;
   } catch {
     return false;
   }
 }
 
-async function runCli(topic: string, limit: number): Promise<{ results: TechmemeRecord[]; error?: string }> {
+async function runCli(_topic: string, _limit: number): Promise<{ results: TechmemeRecord[]; error?: string }> {
   if (!isAvailable()) {
     return { results: [], error: `${CLI_BIN} not on PATH` };
   }
   try {
-    const { stdout } = await execa(CLI_BIN, ["search", topic, "--json"], {
+    const { stdout } = await execa(CLI_BIN, ["search", _topic, "--json"], {
       timeout: 30_000,
       reject: false,
     });

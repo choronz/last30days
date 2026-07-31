@@ -1,6 +1,15 @@
-import { describe, it, expect } from "vitest";
-import { xaiProvider, parseXaiResponse } from "../../../src/providers/xai/index.js";
+import { describe, it, expect, vi } from "vitest";
+import { xaiProvider } from "../../../src/providers/xai/index.js";
 import type { ProviderContext } from "../../../src/framework/types.js";
+
+vi.mock("../../../src/utils/http.js", () => ({
+  createHttpClient: vi.fn(() => ({
+    post: vi.fn().mockResolvedValue({
+      output: [{ type: "message", content: [{ type: "output_text", text: '{"items": [{"text": "test", "url": "https://x.com/test/1", "relevance": 0.9}]}' }] }],
+    }),
+  })),
+  sourceLog: vi.fn(),
+}));
 
 describe("providers/xai/index", () => {
   it("xaiProvider has name 'xai'", () => {

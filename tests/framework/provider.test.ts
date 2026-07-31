@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { BaseProvider } from "../../src/framework/provider.js";
-import type { ProviderContext, ProviderResult, SourceItem } from "../../src/framework/types.js";
+import type { ProviderResult, SourceItem } from "../../src/framework/types.js";
 
 describe("framework/provider", () => {
   it("BaseProvider.execute returns error when topic is empty", async () => {
@@ -14,7 +14,7 @@ describe("framework/provider", () => {
 
     const provider = new TestProvider();
     const result = await provider.execute({ topic: "", depth: "default", dateRange: { fromDate: "2026-05-01", toDate: "2026-05-30" }, config: {} });
-    expect(result.error).toBe("topic is required");
+    expect(result.artifact.error).toBe("topic is required");
     expect(result.items).toHaveLength(0);
   });
 
@@ -29,7 +29,7 @@ describe("framework/provider", () => {
 
     const provider = new TestProvider();
     const result = await provider.execute({ topic: "test", depth: "default", dateRange: { fromDate: "", toDate: "" }, config: {} });
-    expect(result.error).toBe("dateRange (fromDate, toDate) is required");
+    expect(result.artifact.error).toBe("dateRange (fromDate, toDate) is required");
   });
 
   it("BaseProvider.execute calls search on valid input", async () => {
@@ -62,7 +62,7 @@ describe("framework/provider", () => {
     const provider = new (class extends BaseProvider {
       name = "test";
       label = "Test";
-      async search() { throw new Error("network failure"); }
+      async search(): Promise<ProviderResult> { throw new Error("network failure"); }
     })();
 
     const result = await provider.execute({

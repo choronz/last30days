@@ -2,8 +2,6 @@
  * Perplexity provider types.
  */
 
-import type { SourceItem, ProviderContext } from "../../framework/types.js";
-
 export interface PerplexityArtifact {
   label: string;
   provider: string;

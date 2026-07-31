@@ -33,6 +33,7 @@ export interface RedditComment {
   excerpt: string;
   url: string;
   body: string;
+  permalink?: string;
 }
 
 export interface ArcticShiftScore {
@@ -50,8 +51,8 @@ export interface KeylessRedditConfig {
   maxEnrichWorkers?: number;
   enrichBudgetSeconds?: number;
   arcticBatchSize?: number;
-  arctiMaxBatches?: number;
-  arcticPaceSeconds?: number;
+  arcticMaxBatches?: number;
+  arcticPaceMs?: number;
   cacheMax?: number;
   minHeadlineWords?: number;
   relevanceFloor?: number;

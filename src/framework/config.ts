@@ -4,15 +4,9 @@
  */
 
 import { config as dotenvConfig } from "dotenv";
-import { homedir } from "node:os";
-import type { ProviderConfig, DateRange } from "./types.js";
+import type { ProviderConfig, Depth, ProviderContext } from "./types.js";
 
 dotenvConfig();
-
-const CONFIG_DIR = process.env.LAST30DAYS_CONFIG_DIR ?? "";
-const CONFIG_FILE = CONFIG_DIR
-  ? `${CONFIG_DIR}/.env`
-  : `${homedir()}/.config/last30days/.env`;
 
 export interface Last30DaysConfig {
   // API keys
@@ -80,9 +74,9 @@ export function loadConfig(): Last30DaysConfig {
   };
 }
 
-function parseBoolEnv(key: string): boolean | undefined {
+function parseBoolEnv(key: string): boolean {
   const val = process.env[key];
-  if (val === undefined || val === "") return undefined;
+  if (val === undefined || val === "") return false;
   return ["1", "true", "yes", "on"].includes(val.trim().toLowerCase());
 }
 

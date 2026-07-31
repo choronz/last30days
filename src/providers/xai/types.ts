@@ -2,8 +2,6 @@
  * XAI Code provider types.
  */
 
-import type { SourceItem } from "../../framework/types.js";
-
 export interface XaiItem {
   text: string;
   url: string;

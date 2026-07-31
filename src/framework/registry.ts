@@ -5,8 +5,8 @@
  * runtime can discover and dispatch them correctly.
  */
 
-import type { ProviderContext, ProviderResult } from "../types.js";
-import type { z } from "zod";
+import type { ProviderContext, ProviderResult } from "./types.js";
+import { z } from "zod";
 
 export interface ToolDefinition<T = unknown> {
   name: string;
@@ -22,7 +22,7 @@ export class ToolRegistry {
    * Register a provider as a tool.
    */
   register<T>(definition: ToolDefinition<T>): void {
-    this.tools.set(definition.name, definition);
+    this.tools.set(definition.name, definition as ToolDefinition);
   }
 
   /**
@@ -34,7 +34,7 @@ export class ToolRegistry {
     handler: (input: T, ctx: ProviderContext) => Promise<ProviderResult>,
     description: string,
   ): void {
-    this.tools.set(name, { name, description, schema, handler });
+    this.tools.set(name, { name, description, schema, handler } as ToolDefinition);
   }
 
   /**

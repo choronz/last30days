@@ -5,7 +5,7 @@ describe("utils/logger", () => {
   let stderrWrite: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    stderrWrite = vi.spyOn(process.stderr, "write").mockImplementation(() => 0);
+    stderrWrite = vi.spyOn(process.stderr, "write").mockImplementation(() => true) as ReturnType<typeof vi.spyOn>;
   });
 
   afterEach(() => {
@@ -14,7 +14,7 @@ describe("utils/logger", () => {
 
   it("sourceLog writes to stderr with source label", () => {
     sourceLog("Reddit", "found 5 posts");
-    expect(stderrWrite).toHaveBeenCalledWith(expect.stringContaining("[Reddit] found 5 posts\n"));
+    expect(stderrWrite).toHaveBeenCalledWith(expect.stringMatching(/\[Reddit\s+\] found 5 posts\n/));
   });
 
   it("sourceLog pads the label to a fixed width", () => {

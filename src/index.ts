@@ -36,7 +36,7 @@ const PROVIDER_MAP = {
 type ProviderKey = keyof typeof PROVIDER_MAP;
 
 export { createResearchAgent, redditProvider, techmemeProvider, perplexityProvider, xaiProvider };
-export type { ProviderKey } from "./framework/types.js";
+export type { ProviderKey };
 
 // ---------------------------------------------------------------------------
 // Direct CLI invocation (for dev/testing, not the primary slash-command path).
@@ -65,7 +65,7 @@ async function main() {
 
   const results = await Promise.allSettled(
     [...activeSources].map(async (src) => {
-      const provider = PROVIDER_MAP[src];
+      const provider = PROVIDER_MAP[src as ProviderKey];
       if (!provider) {
         return { source: src, error: `Unknown provider: ${src}` };
       }
@@ -80,7 +80,7 @@ async function main() {
 
   const allItems: import("./framework/types.js").SourceItem[] = [];
   for (const r of results) {
-    if (r.status === "fulfilled" && !r.value.error) {
+    if (r.status === "fulfilled" && !r.value.error && r.value.result) {
       allItems.push(...r.value.result.items);
     }
   }

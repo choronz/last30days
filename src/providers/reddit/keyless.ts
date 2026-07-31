@@ -13,7 +13,6 @@
  *   - Enrichment:    shreddit comment + count enrichment for top-ranked posts
  */
 
-import { createHttpClient } from "../../utils/http.js";
 import { sourceLog } from "../../utils/logger.js";
 import { fetchArcticScores } from "./arctic.js";
 import { fetchShredditComments } from "./shreddit.js";
@@ -21,7 +20,6 @@ import type { Depth } from "../../framework/types.js";
 import type { RedditPost, KeylessRedditConfig, RedditSearchArgs } from "./types.js";
 
 const ENRICH_LIMITS = { quick: 3, default: 5, deep: 8 };
-const ENRICH_BUDGET_MS = 45_000;
 const MAX_ENRICH_WORKERS = 4;
 const MAX_DERIVED_SUBS = 5;
 const DEDICATED_SORTS = ["top", "hot", "new"] as const;
@@ -64,10 +62,10 @@ export async function searchRedditKeyless(
   // Phase 3: Relevance floor
   const onTopic = filtered.filter(
     (p) =>
-      p.dedicated || (p.relevance ?? 0) >= config.relevanceFloor,
-  );
+      p.dedicated || (p.relevance ?? 0) >= (config.relevanceFloor ?? 0.3),
+    );
   const passedRelevance =
-    onTopic.length >= config.minOnTopic
+    onTopic.length >= (config.minOnTopic ?? 3)
       ? onTopic
       : filtered.filter(
           (p) =>
@@ -106,7 +104,7 @@ export async function searchRedditKeyless(
 
 async function discover(
   args: RedditSearchArgs,
-  config: KeylessRedditConfig,
+  _config: KeylessRedditConfig,
 ): Promise<RedditPost[]> {
   // Dedicated lane: entity-home subs pulled in full (top+hot+new).
   let dedicatedPosts: RedditPost[] = [];
@@ -230,8 +228,8 @@ function topSubreddits(posts: RedditPost[], limit: number): string[] {
 
 async function fetchListings(
   subreddits: string[],
-  depth: string,
-  query: string,
+  _depth: string,
+  _query: string,
   sorts: readonly string[],
 ): Promise<RedditPost[]> {
   // Placeholder: in production this calls the listing API.
@@ -241,13 +239,13 @@ async function fetchListings(
 }
 
 async function fetchRss(
-  topic: string,
-  depth: string,
-  subreddits?: string[],
+  _topic: string,
+  _depth: string,
+  _subreddits?: string[],
 ): Promise<RedditPost[]> {
   // Placeholder: in production this calls the RSS discovery endpoint.
   // Mirrors lib/reddit_rss.py search_rss().
-  sourceLog("RedditRSS", `RSS discovery for "${topic}"`);
+  sourceLog("RedditRSS", `RSS discovery for "${_topic}"`);
   return [];
 }
 

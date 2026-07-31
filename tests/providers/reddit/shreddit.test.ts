@@ -1,6 +1,19 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { parseComments, fetchShredditComments } from "../../../src/providers/reddit/shreddit.js";
-import type { RedditComment } from "../../../src/providers/reddit/types.js";
+
+vi.mock("../../../src/utils/http.js", () => ({
+  createHttpClient: vi.fn(() => ({
+    get: vi.fn().mockRejectedValue(new Error("network down")),
+  })),
+  HTTPError: class extends Error {
+    status?: number;
+    constructor(message: string, status?: number) {
+      super(message);
+      this.status = status;
+    }
+  },
+  sourceLog: vi.fn(),
+}));
 
 describe("providers/reddit/shreddit", () => {
   describe("parseComments", () => {
@@ -115,7 +128,6 @@ describe("providers/reddit/shreddit", () => {
 
   describe("extractPostRef", () => {
     it("extracts subreddit and post_id from a valid URL", () => {
-      const ref = fetchShredditComments;
       // We test extractPostRef indirectly via fetchShredditComments.
       // A URL like https://www.reddit.com/r/test/comments/abc123/title/
       // should be parseable.

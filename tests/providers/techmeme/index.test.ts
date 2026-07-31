@@ -68,8 +68,8 @@ describe("providers/techmeme/index", () => {
     const result = await techmemeProvider.search(ctx);
     for (const item of result.items) {
       if (item.date) {
-        expect(item.date).toBeGreaterThanOrEqual("2026-01-01");
-        expect(item.date).toBeLessThanOrEqual("2026-05-30");
+        expect(item.date >= "2026-01-01").toBe(true);
+        expect(item.date <= "2026-05-30").toBe(true);
       }
     }
   });

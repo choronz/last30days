@@ -1,23 +1,7 @@
-/**
- * DeepAgentsJS integration — the agentic runtime layer.
- *
- * Uses LangChain's deepagents (DeepAgentsJS) as the agentic
- * runtime, with each provider registered as a search tool.
- *
- * Design references:
- *   https://deepwiki.com/langchain-ai/deepagentsjs
- *
- * Key patterns from DeepAgentsJS best practices:
- *   - Structured output via Zod schemas
- *   - Tool-based provider dispatch
- *   - Agent-level sub-agent delegation per provider
- *   - Sub-agent isolation with dedicated tool sets
- *   - Parent agent summarization
- */
-
-import { createAgent } from "deepagents";
+import { createDeepAgent, type SubAgent } from "deepagents";
+import { DynamicStructuredTool } from "@langchain/core/tools";
 import { z } from "zod";
-import type { Provider } from "./types.js";
+import type { Provider, ProviderContext, ProviderConfig } from "./types.js";
 import { loadConfig } from "./config.js";
 
 // ---------------------------------------------------------------------------
@@ -62,13 +46,87 @@ export type PerplexitySearchInput = z.infer<typeof PerplexitySearchSchema>;
 export type XaiSearchInput = z.infer<typeof XaiSearchSchema>;
 
 // ---------------------------------------------------------------------------
+// LangChain tool helpers
+// ---------------------------------------------------------------------------
+
+function buildProviderContext(input: Record<string, unknown>): ProviderContext {
+  return {
+    topic: (input.topic as string) || "",
+    depth: ((input.depth as string) || "default") as ProviderContext["depth"],
+    dateRange: {
+      fromDate: (input.fromDate as string) || "",
+      toDate: (input.toDate as string) || "",
+    },
+    subreddits: input.subreddits as string[] | undefined,
+    dedicatedSubreddits: input.dedicatedSubreddits as string[] | undefined,
+    config: loadConfig() as unknown as ProviderConfig,
+  };
+}
+
+async function dispatchProvider(
+  providerPath: string,
+  input: Record<string, unknown>,
+): Promise<string> {
+  const module = await import(providerPath);
+  const provider = (() => {
+    if (providerPath.includes("reddit")) return module.redditProvider as Provider;
+    if (providerPath.includes("techmeme")) return module.techmemeProvider as Provider;
+    if (providerPath.includes("perplexity")) return module.perplexityProvider as Provider;
+    if (providerPath.includes("xai")) return module.xaiProvider as Provider;
+    throw new Error(`Unknown provider: ${providerPath}`);
+  })();
+
+  const result = await provider.search(buildProviderContext(input));
+  return JSON.stringify(result);
+}
+
+function createProviderTool(
+  name: string,
+  description: string,
+  schema: z.ZodType,
+  providerPath: string,
+): DynamicStructuredTool {
+  return new DynamicStructuredTool({
+    name,
+    description,
+    schema,
+    func: async (input) => dispatchProvider(providerPath, input as Record<string, unknown>),
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Sub-agent definitions — per-provider sub-agents as recommended
 // by DeepAgentsJS best practices.
 // ---------------------------------------------------------------------------
 
-/**
- * Reddit sub-agent: specializes in the three free Reddit lanes.
- */
+const searchRedditTool = createProviderTool(
+  "search_reddit",
+  "Search Reddit using three keyless forms: RSS+listing discovery, shreddit comment enrichment, and arctic-shift score backfill.",
+  RedditSearchSchema,
+  "../providers/reddit/index.js",
+);
+
+const searchTechmemeTool = createProviderTool(
+  "search_techmeme",
+  "Search Techmeme's live archive via techmeme-pp-cli for tech news.",
+  TechmemeSearchSchema,
+  "../providers/techmeme/index.js",
+);
+
+const searchPerplexityTool = createProviderTool(
+  "search_perplexity",
+  "Search via Perplexity Sonar Pro or Deep Research API for AI-synthesized research.",
+  PerplexitySearchSchema,
+  "../providers/perplexity/index.js",
+);
+
+const searchXaiTool = createProviderTool(
+  "search_xai",
+  "Search live X (Twitter) data via xAI's x_search tool.",
+  XaiSearchSchema,
+  "../providers/xai/index.js",
+);
+
 export const redditSubAgent = {
   name: "reddit-researcher",
   description:
@@ -82,53 +140,39 @@ export const redditSubAgent = {
 3. **Arctic (artic)**: arctic-shift archive for score backfill when listing cards miss posts
 
 Always return posts ranked by relevance first, with engagement metrics. Never raise on failures — degrade gracefully.`,
-  tools: ["search_reddit"],
-};
+  tools: [searchRedditTool],
+} satisfies SubAgent;
 
-/**
- * Techmeme sub-agent: specializes in tech news via the CLI tool.
- */
 export const techmemeSubAgent = {
   name: "techmeme-researcher",
   description: "Researches topics using Techmeme's live archive search.",
   systemPrompt: `You are a Techmeme research specialist. Use the techmeme-pp-cli tool to search Techmeme's live archive. Results reach back to ~2005. Apply the date window strictly — do not return stale archive hits as current news.`,
-  tools: ["search_techmeme"],
-};
+  tools: [searchTechmemeTool],
+} satisfies SubAgent;
 
-/**
- * Perplexity sub-agent: specializes in AI-synthesized research.
- */
 export const perplexitySubAgent = {
   name: "perplexity-researcher",
   description: "Researches topics using Perplexity's Sonar and Deep Research models.",
   systemPrompt: `You are a Perplexity research specialist. You have access to Perplexity Sonar Pro and Deep Research models. Use Deep Research for in-depth analysis (~$0.90/query). Always cite sources with URLs. Extract the synthesis and individual citation items from the response.`,
-  tools: ["search_perplexity"],
-};
+  tools: [searchPerplexityTool],
+} satisfies SubAgent;
 
-/**
- * XAI sub-agent: specializes in live X (Twitter) data via xAI search.
- */
 export const xaiSubAgent = {
   name: "xai-researcher",
   description: "Researches topics using xAI's live X (Twitter) search.",
   systemPrompt: `You are an X (Twitter) research specialist using xAI live search. Focus on finding recent, substantive posts with engagement data. Extract text, URLs, author handles, dates, and engagement metrics. Prefer posts with content over link-only posts.`,
-  tools: ["search_xai"],
-};
+  tools: [searchXaiTool],
+} satisfies SubAgent;
 
 // ---------------------------------------------------------------------------
 // Parent agent — orchestrates sub-agents and synthesizes results.
 // ---------------------------------------------------------------------------
 
-/**
- * Build the DeepAgentsJS parent agent with sub-agent delegation.
- */
-export async function createResearchAgent(): Promise<ReturnType<typeof createAgent>> {
-  const config = loadConfig();
-  const availableProviders = await getAvailableProviders(config);
+export async function createResearchAgent(): Promise<ReturnType<typeof createDeepAgent>> {
+  const availableProviders = await getAvailableProviders();
 
-  return createAgent({
+  return createDeepAgent({
     name: "last30days-researcher",
-    description: "Multi-source research agent for the last 30 days",
     subagents: availableProviders.map((p) => {
       switch (p.name) {
         case "reddit":
@@ -140,18 +184,15 @@ export async function createResearchAgent(): Promise<ReturnType<typeof createAge
         case "xai":
           return xaiSubAgent;
         default:
-          return { name: p.name, description: `${p.label} source`, tools: [p.name] };
+          return { name: p.name, description: `${p.label} source` } as SubAgent;
       }
     }),
-    // Parent synthesis prompt
     systemPrompt: `You are a multi-source research orchestrator. For any topic, delegate to the relevant sub-agents in parallel, then synthesize their findings into a ranked, deduplicated result set. Prioritize sources by recency and relevance. Always cite sources with URLs. Never fabricate data — if a source returns no results, note that in the synthesis.`,
   });
 }
 
-/**
- * Get available providers from environment configuration.
- */
-async function getAvailableProviders(config: ReturnType<typeof loadConfig>): Promise<Provider[]> {
+async function getAvailableProviders(): Promise<Provider[]> {
+  const config = loadConfig();
   const providers: Provider[] = [];
 
   if (config.includeSources?.has("reddit") ?? true) {

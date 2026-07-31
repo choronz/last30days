@@ -2,8 +2,6 @@
  * Techmeme provider types.
  */
 
-import type { SourceItem, ProviderContext } from "../../framework/types.js";
-
 export interface TechmemeRecord {
   headline: string;
   source: string;

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { ToolRegistry, registerAllProviders } from "../../src/framework/registry.js";
 import { z } from "zod";
 

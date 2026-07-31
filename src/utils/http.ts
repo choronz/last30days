@@ -40,18 +40,16 @@ export async function httpGet<T = unknown>(
   url: string,
   retries = 2,
 ): Promise<T | null> {
-  let lastErr: unknown;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const { data } = await client.get<T>(url);
       return data;
     } catch (err) {
-      lastErr = err;
       if (axios.isAxiosError(err) && err.response?.status && err.response.status >= 500 && attempt < retries) {
         await sleep(1000 * (attempt + 1));
         continue;
       }
-      break;
+      return null;
     }
   }
   return null;
@@ -66,18 +64,16 @@ export async function httpPost<T = unknown>(
   data?: unknown,
   retries = 2,
 ): Promise<T | null> {
-  let lastErr: unknown;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const { data: response } = await client.post<T>(url, data);
       return response;
     } catch (err) {
-      lastErr = err;
       if (axios.isAxiosError(err) && err.response?.status && err.response.status >= 500 && attempt < retries) {
         await sleep(1000 * (attempt + 1));
         continue;
       }
-      break;
+      return null;
     }
   }
   return null;
@@ -91,6 +87,14 @@ function sleep(ms: number): Promise<void> {
  * Classify an HTTP error for retry/timeout decisions.
  */
 export function classifyFailure(err: unknown): string {
+  if (err instanceof HTTPError) {
+    const status = err.status;
+    if (status === 429) return "rate_limited";
+    if (status && status >= 500) return "server_error";
+    if (status === 403) return "forbidden";
+    if (status === 401) return "unauthorized";
+    return status ? `http_${status}` : "unknown_error";
+  }
   if (axios.isAxiosError(err)) {
     if (!err.response) return "network_error";
     const status = err.response.status;
