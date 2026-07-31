@@ -1,5 +1,17 @@
-node_modules/
-dist/
-*.log
+# Private benchmark / evaluation artifacts — never push to upstream
+test-run.log
+scripts/evaluate-synthesis.py
+scripts/generate-synthesis-inputs.py
+
+# OS / tool files
+.idea/
+.codebuddy/
+.claude/
+.codegraph/
 .env
-.DS_Store
+
+node_modules/
+
+*.log
+
+dist/

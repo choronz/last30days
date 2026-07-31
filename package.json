@@ -20,9 +20,9 @@
     "axios": "^1.7.0",
     "deepagents": "^1.12.1",
     "dotenv": "^16.4.0",
-    "execa": "^6.1.0",
+    "execa": "^10.0.1",
     "langchain": "^1.5.4",
-    "langsmith": "^0.8.8",
+    "langsmith": "^0.7.17",
     "zod": "4.4.2"
   },
   "devDependencies": {
