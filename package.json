@@ -1,7 +1,7 @@
 {
   "name": "last30days-providers",
   "version": "3.18.4",
-  "description": "Agentic providers for last30days using DeepAgentsJS",
+  "description": "Agentic search for skill last28days using DeepAgentsJS",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/types.d.ts",
@@ -22,15 +22,15 @@
     "dotenv": "^16.4.0",
     "execa": "^6.1.0",
     "langchain": "^1.5.4",
-    "langsmith": "^0.7.17",
-    "zod": "^3.24.0"
+    "langsmith": "^0.8.8",
+    "zod": "4.4.2"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
-    "typescript": "^5.7.0",
+    "typescript": "7.0.2",
     "vitest": "^2.0.0"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.0.0"
   }
 }

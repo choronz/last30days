@@ -19,11 +19,10 @@
     "noUnusedParameters": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
-    "baseUrl": ".",
     "paths": {
-      "@framework/*": ["src/framework/*"],
-      "@providers/*": ["src/providers/*"],
-      "@utils/*": ["src/utils/*"]
+      "@framework/*": ["./src/framework/*"],
+      "@providers/*": ["./src/providers/*"],
+      "@utils/*": ["./src/utils/*"]
     }
   },
   "include": ["src/**/*", "tests/**/*"],
