@@ -4,6 +4,7 @@ scripts/evaluate-synthesis.py
 scripts/generate-synthesis-inputs.py
 
 # OS / tool files
+.DS_Store
 .idea/
 .codebuddy/
 .claude/
@@ -11,7 +12,9 @@ scripts/generate-synthesis-inputs.py
 .env
 
 node_modules/
+dist/
 
 *.log
+*.rar
 
-dist/
+Tasks.md
